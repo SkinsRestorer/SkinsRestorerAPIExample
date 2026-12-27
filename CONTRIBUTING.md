@@ -13,10 +13,9 @@ Keep each change focused. Avoid unrelated formatting and dependency updates.
 
 ## Prepare a checkout
 
-Install JDK 21 and Maven. The example compiler settings and API dependency are in `pom.xml`.
+Install JDK 25 and Maven. Run `mvn -version` to confirm that Maven uses JDK 25. The published API contains Java 25 class files. The example targets Java 21.
 
 Run the commands below from the repository root unless a command names another directory.
-On Windows, use `gradlew.bat` in place of `./gradlew` for Gradle commands.
 
 ## Repository layout
 

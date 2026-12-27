@@ -53,6 +53,20 @@ public class SkinsRestorerAPIExample extends JavaPlugin {
         logger.info(ChatColor.AQUA + "Done! :D");
     }
 
+    static SkinVariant generationVariant(String[] args) {
+        if (args.length == 2) {
+            return null; // Let MineSkin detect the variant.
+        }
+        if (args.length != 3) {
+            throw new IllegalArgumentException("/api genskin <url> [steve|slim]");
+        }
+        return switch (args[2].toLowerCase(Locale.ROOT)) {
+            case "steve", "classic" -> SkinVariant.CLASSIC;
+            case "slim" -> SkinVariant.SLIM;
+            default -> throw new IllegalArgumentException("Use steve or slim, or omit the variant for automatic detection.");
+        };
+    }
+
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, String[] args) {
         if (!(sender instanceof Player player)) {
@@ -72,10 +86,13 @@ public class SkinsRestorerAPIExample extends JavaPlugin {
         String skin = args[0];
 
         // /api genskin <url>
-        if (skin.equalsIgnoreCase("genskin") && args.length >= 2) {
-            SkinVariant skinVariant = null;
-            if (args.length >= 3 && args[2].equalsIgnoreCase("steve") || args[2].equalsIgnoreCase("slim")) {
-                skinVariant = SkinVariant.valueOf(args[2].toUpperCase(Locale.ROOT));
+        if (skin.equalsIgnoreCase("genskin")) {
+            SkinVariant skinVariant;
+            try {
+                skinVariant = generationVariant(args);
+            } catch (IllegalArgumentException invalid) {
+                sender.sendMessage(ChatColor.RED + invalid.getMessage());
+                return true;
             }
 
             try {
@@ -120,6 +137,14 @@ public class SkinsRestorerAPIExample extends JavaPlugin {
             }
 
             return true;
+        }
+
+        if (skin.equalsIgnoreCase("skin")) {
+            if (args.length != 2) {
+                sender.sendMessage(ChatColor.RED + "/api skin <name|url>");
+                return true;
+            }
+            skin = args[1];
         }
 
         player.sendMessage(ChatColor.AQUA + "Setting your skin to " + skin);
